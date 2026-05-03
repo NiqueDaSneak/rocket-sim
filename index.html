@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>rocket-sim · mechazilla</title>
+    <style>
+      :root { color-scheme: dark; }
+      html, body { margin: 0; padding: 0; height: 100%; background: #000; color: #ddd;
+                   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; }
+      #app { position: fixed; inset: 0; }
+      canvas { display: block; width: 100%; height: 100%; }
+      #fatal { position: fixed; inset: 0; display: none; place-items: center; background: #000;
+               text-align: center; padding: 2rem; }
+      #fatal.show { display: grid; }
+      #fatal h1 { color: #ff5e5e; margin: 0 0 1rem; font-size: 1.4rem; }
+      #fatal p { max-width: 60ch; line-height: 1.5; opacity: 0.85; }
+      #fatal code { background: #111; padding: 0 0.4em; border-radius: 3px; }
+      #hud { position: fixed; top: 12px; left: 12px; font-size: 12px;
+             background: rgba(0,0,0,0.45); padding: 8px 10px; border: 1px solid #222;
+             border-radius: 4px; pointer-events: none; min-width: 220px; }
+      #hud .row { display: flex; justify-content: space-between; gap: 1rem; }
+      #hud .row span:first-child { opacity: 0.6; }
+      #hud .phase { color: #7ee787; margin-bottom: 4px; font-weight: 600; }
+      #help { position: fixed; bottom: 12px; left: 12px; font-size: 11px; opacity: 0.55;
+              background: rgba(0,0,0,0.45); padding: 6px 8px; border-radius: 4px; }
+
+      /* ---------- B1: countdown overlay (Countdown.ts) ---------- */
+      #countdown { position: fixed; inset: 0; display: flex;
+                   align-items: center; justify-content: center;
+                   pointer-events: none; z-index: 5; opacity: 0;
+                   transition: opacity 300ms ease;
+                   background: radial-gradient(ellipse at center,
+                               rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 65%); }
+      #countdown .cd-digit { font-size: 96pt; font-weight: 600; color: #7ee787;
+                             letter-spacing: 0.05em;
+                             text-shadow: 0 0 24px rgba(126,231,135,0.45); }
+      #countdown .cd-prompt { font-size: 14pt; color: #79c0ff; opacity: 0.75;
+                              letter-spacing: 0.25em; text-transform: uppercase; }
+      #countdown .cd-key { color: #7ee787; font-weight: 600; }
+      #countdown .cd-abort { font-size: 72pt; font-weight: 700; color: #ff7b72;
+                             letter-spacing: 0.15em;
+                             text-shadow: 0 0 24px rgba(255,123,114,0.5);
+                             animation: cdAbortPulse 0.4s ease-in-out infinite alternate; }
+      @keyframes cdAbortPulse { from { opacity: 0.75; } to { opacity: 1; } }
+
+      /* ---------- B2: scrolling mission ribbon (MissionTape.ts) ---------- */
+      #mission-tape { position: fixed; bottom: 36px; left: 12px; right: 12px;
+                      height: 56px; background: rgba(0,0,0,0.55);
+                      border: 1px solid #222; border-radius: 4px;
+                      overflow: hidden; pointer-events: none;
+                      font-size: 10px; }
+      #mission-tape .mt-track { position: relative; height: 100%; }
+      #mission-tape .mt-now { position: absolute; top: 0; bottom: 0; width: 1px;
+                              background: #ddd; opacity: 0.85;
+                              box-shadow: 0 0 8px rgba(255,255,255,0.4); z-index: 3; }
+      #mission-tape .mt-event { position: absolute; top: 0; bottom: 0;
+                                width: 0; transform: translateX(-50%);
+                                color: var(--c, #bbb);
+                                transition: opacity 250ms ease, color 250ms ease;
+                                display: flex; flex-direction: column;
+                                align-items: center; justify-content: center;
+                                white-space: nowrap; }
+      #mission-tape .mt-event .mt-dot { width: 7px; height: 7px; border-radius: 50%;
+                                        background: var(--c, #bbb);
+                                        box-shadow: 0 0 8px var(--c, #bbb); }
+      #mission-tape .mt-event .mt-label { margin-top: 2px; font-weight: 600;
+                                          letter-spacing: 0.04em; }
+      #mission-tape .mt-event .mt-time { opacity: 0.55; font-size: 9px; }
+      #mission-tape .mt-event.past { opacity: 0.35; }
+      #mission-tape .mt-event.prompt-open .mt-dot { animation: mtThrob 0.7s ease-in-out infinite alternate; }
+      #mission-tape .mt-event .mt-key { position: absolute; top: -16px; left: 50%;
+                                        transform: translateX(-50%);
+                                        background: #1a1a1a; border: 1px solid #7ee787;
+                                        color: #7ee787; padding: 1px 6px;
+                                        border-radius: 3px; font-weight: 700;
+                                        animation: mtThrob 0.6s ease-in-out infinite alternate; }
+      #mission-tape .mt-event .mt-slip { position: absolute; bottom: -4px;
+                                         left: 50%; transform: translateX(-50%);
+                                         color: #ffa657; font-size: 9px; }
+      #mission-tape .mt-event .mt-auto { position: absolute; bottom: -4px;
+                                         left: 50%; transform: translateX(-50%);
+                                         color: #79c0ff; font-size: 9px;
+                                         letter-spacing: 0.1em; }
+      @keyframes mtThrob { from { opacity: 0.55; transform: translateX(-50%) scale(0.95); }
+                           to   { opacity: 1.0;  transform: translateX(-50%) scale(1.05); } }
+
+      /* ---------- B3: tactical assist prompts (TacticalPrompts.ts) ---------- */
+      #tactical-prompts { position: fixed; top: 12px; right: 12px;
+                          font-size: 12px; opacity: 0; pointer-events: none;
+                          transition: opacity 200ms ease; max-width: 320px; }
+      #tactical-prompts .tp-card { background: rgba(0,0,0,0.65);
+                                   border: 1px solid #222; border-left-width: 3px;
+                                   border-radius: 4px; padding: 8px 10px;
+                                   line-height: 1.35; }
+      #tactical-prompts .tp-info   { border-left-color: #79c0ff; color: #79c0ff; }
+      #tactical-prompts .tp-warn   { border-left-color: #ffa657; color: #ffa657; }
+      #tactical-prompts .tp-danger { border-left-color: #ff7b72; color: #ff7b72;
+                                     animation: tpDangerPulse 0.5s ease-in-out infinite alternate; }
+      #tactical-prompts .tp-key { color: #ddd; font-weight: 700; }
+      @keyframes tpDangerPulse { from { opacity: 0.85; } to { opacity: 1; } }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="hud"></div>
+    <div id="countdown"></div>
+    <div id="mission-tape"></div>
+    <div id="tactical-prompts"></div>
+    <div id="help">[space] launch · [x] stage · [r] reset · [1-5] cam · [t] timescale · [shift+↑↓] throttle bias · [-/=] engines · [⌫] clear · [o/u/j] arms</div>
+    <div id="fatal">
+      <div>
+        <h1>WebGPU not available</h1>
+        <p id="fatal-msg">
+          This sim requires <code>navigator.gpu</code>. Use latest Chrome / Edge with WebGPU enabled.
+          On Windows, ensure <code>chrome://gpu</code> shows WebGPU as <em>Hardware accelerated</em>.
+        </p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

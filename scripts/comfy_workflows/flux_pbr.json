@@ -1,0 +1,90 @@
+{
+  "_meta": {
+    "description": "FLUX.1-dev fp8 + Flux_Detailer_v3 LoRA workflow for tileable PBR texture generation. Placeholders __PROMPT__, __NEG_PROMPT__, __SEED__, __WIDTH__, __HEIGHT__, __FILENAME_PREFIX__, __LORA_STRENGTH__ are substituted by scripts/comfy_textures.py. CFG=1.0 because flux-dev is guidance-distilled; FluxGuidance node carries the real guidance value.",
+    "model": "flux1-dev-fp8.safetensors",
+    "lora": "Flux_Detailer_v3-000007.safetensors",
+    "sampler": "euler",
+    "scheduler": "simple",
+    "steps": 20
+  },
+  "3": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "flux1-dev-fp8.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": ["3", 0],
+      "clip": ["3", 1],
+      "lora_name": "Flux_Detailer_v3-000007.safetensors",
+      "strength_model": 0.6,
+      "strength_clip": 0.6
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "__PROMPT__",
+      "clip": ["4", 1]
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "__NEG_PROMPT__",
+      "clip": ["4", 1]
+    }
+  },
+  "7": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": ["6", 0]
+    }
+  },
+  "8": {
+    "class_type": "FluxGuidance",
+    "inputs": {
+      "conditioning": ["5", 0],
+      "guidance": 3.5
+    }
+  },
+  "9": {
+    "class_type": "EmptySD3LatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    }
+  },
+  "10": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["4", 0],
+      "seed": 0,
+      "steps": 20,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": ["8", 0],
+      "negative": ["7", 0],
+      "latent_image": ["9", 0],
+      "denoise": 1.0
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["10", 0],
+      "vae": ["3", 2]
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["11", 0],
+      "filename_prefix": "rocket_pbr/tex"
+    }
+  }
+}

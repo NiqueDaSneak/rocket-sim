@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "description": "Per-material PBR prompts used by scripts/comfy_textures.py. Style direction: IFT-5 era SpaceX, used / scorched / returned-from-flight, photoreal but lived-in. Negative prompt is shared across all materials.",
+    "negative": "blurry, low quality, watermark, text, signature, color shift, baked lighting, harsh shadows, vignette, depth of field, bokeh, jpeg artifacts, cartoon, painting, illustration"
+  },
+  "booster_fuselage": {
+    "albedo": "macro top-down orthographic photo of brushed stainless steel sheet surface, vertical weld seams every 1 meter, soot streaks, frost patches, scratches, fills entire frame, tileable seamless 4K PBR albedo texture, photorealistic, surface only, no objects, no horizon, no shading",
+    "normal": "stainless steel sheet surface normal map, vertical weld seams, panel edges, raceways, tileable seamless, blue-purple normal map encoding",
+    "roughness": "stainless steel sheet surface roughness map, weld seams polished, body slightly weathered, frost patches matte, soot dull, tileable seamless, grayscale"
+  },
+  "tower_lattice": {
+    "albedo": "macro top-down orthographic photo of weathered industrial steel beam surface, rust streaks, paint chipping, lightning damage, fills entire frame, tileable seamless 4K PBR albedo, surface only, no objects",
+    "normal": "industrial steel beam surface normal map, bolt heads, weld seams, surface dents, tileable seamless",
+    "roughness": "industrial steel beam surface roughness map, rust rough, painted areas semi-gloss, tileable seamless grayscale"
+  },
+  "olm_concrete": {
+    "albedo": "macro top-down orthographic photo of scorched concrete surface, soot black-gray, crater pattern, rebar texture, fills entire frame, tileable seamless 4K PBR albedo, surface only, no objects, no horizon",
+    "normal": "scorched concrete surface normal map, deep cratering, surface erosion, tileable seamless",
+    "roughness": "scorched concrete surface roughness map, charred areas dark and rough, undamaged areas mid-rough, tileable seamless grayscale"
+  },
+  "heat_shield_tiles": {
+    "albedo": "black ceramic hexagonal heat shield tiles, ablation gradient toward leading edges, charring patterns, gap lines between tiles, tileable seamless 4K PBR albedo, photorealistic SpaceX Starship aesthetic",
+    "normal": "ceramic hexagonal tiles normal map, gap channels between tiles, slight surface texture, tileable seamless",
+    "roughness": "ceramic tile roughness map, mostly matte, ablation areas slightly polished, tileable seamless grayscale"
+  },
+  "boca_chica_ground": {
+    "albedo": "boca chica beach sand with scrub vegetation patches, footprints, vehicle tire tracks, occasional concrete debris, tileable seamless 4K PBR albedo, photorealistic Texas coastal terrain, no shading",
+    "normal": "boca chica beach sand normal map, ripples, footprints, tire tracks, vegetation tufts, tileable seamless",
+    "roughness": "boca chica beach sand roughness map, sand mid-rough, vegetation darker, wet patches polished, tileable seamless grayscale"
+  },
+  "stainless_pristine": {
+    "albedo": "polished stainless steel surface, minor scratches, brushed finish, tileable seamless 4K PBR albedo, photorealistic, factory-new aesthetic",
+    "normal": "polished stainless steel normal map, brushed finish microscratches, tileable seamless",
+    "roughness": "polished stainless steel roughness map, mostly low (smooth), some directional brushing, tileable seamless grayscale"
+  },
+  "boca_chica_satellite": {
+    "albedo": "top-down satellite imagery of Boca Chica peninsula Texas SpaceX Starbase, Gulf of Mexico deep blue water filling the right half, sand colored beach peninsula running diagonal, Bahia Grande lagoon shallow turquoise water in the upper-left, scrub vegetation patches dark olive green inland, dirt roads, NASA Landsat aerial orthographic photograph, no clouds, flat overhead view, no perspective, photoreal, no text, no overlay"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "_meta": {
+    "description": "SDXL Juggernaut XI fallback workflow (used if --backend sdxl). Standard CheckpointLoaderSimple -> KSampler pipeline. CFG=6, 28 steps, dpmpp_2m / karras. Placeholders __PROMPT__, __NEG_PROMPT__, __SEED__, __WIDTH__, __HEIGHT__, __FILENAME_PREFIX__ are substituted by scripts/comfy_textures.py.",
+    "model": "juggernautXL_juggXIByRundiffusion.safetensors"
+  },
+  "3": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "juggernautXL_juggXIByRundiffusion.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "__PROMPT__",
+      "clip": ["3", 1]
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "__NEG_PROMPT__",
+      "clip": ["3", 1]
+    }
+  },
+  "9": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    }
+  },
+  "10": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["3", 0],
+      "seed": 0,
+      "steps": 28,
+      "cfg": 6.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "positive": ["5", 0],
+      "negative": ["6", 0],
+      "latent_image": ["9", 0],
+      "denoise": 1.0
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["10", 0],
+      "vae": ["3", 2]
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["11", 0],
+      "filename_prefix": "rocket_pbr/tex"
+    }
+  }
+}
